@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>버핏그라운드 플레이트 세계관 설계</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 헤더 */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* 메인 탭 */
+        .main-tab-nav {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .main-tab-btn {
+            flex: 1;
+            padding: 16px 12px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .main-tab-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .main-tab-btn.active {
+            color: #1a1a2e;
+            border-bottom-color: #4CAF50;
+            background: #f0f7ef;
+        }
+
+        .main-tab-btn.acquire {
+            border-top: 3px solid #4CAF50;
+        }
+
+        .main-tab-btn.spend {
+            border-top: 3px solid #2196F3;
+        }
+
+        /* 탭 콘텐츠 */
+        .tab-content {
+            display: none;
+            padding: 30px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 서브 탭 (획득 내부) */
+        .sub-tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .sub-tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .sub-tab-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .sub-tab-btn.active {
+            background: #4CAF50;
+            color: white;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .sub-tab-btn.mapping {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .sub-tab-btn.mapping.active {
+            background: #ff9800;
+            color: white;
+        }
+
+        .sub-content {
+            display: none;
+        }
+
+        .sub-content.active {
+            display: block;
+        }
+
+        /* 카드 */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin: 20px 0 12px 0;
+            color: #444;
+        }
+
+        /* 구조도 */
+        .structure-diagram {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+
+        .diagram-box {
+            border-radius: 16px;
+            padding: 24px;
+            min-width: 300px;
+            flex: 1;
+            max-width: 450px;
+        }
+
+        .diagram-box.acquire {
+            background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%);
+            border: 2px solid #4CAF50;
+        }
+
+        .diagram-box.spend {
+            background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);
+            border: 2px solid #2196F3;
+        }
+
+        .diagram-box h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .diagram-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .flow-item {
+            background: white;
+            padding: 14px 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .flow-arrow {
+            text-align: center;
+            color: #888;
+            font-size: 16px;
+        }
+
+        /* 테이블 */
+        .table-container {
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        /* 매트릭스 테이블 */
+        .matrix-table th, .matrix-table td {
+            text-align: center;
+            padding: 10px 12px;
+        }
+
+        .matrix-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .check {
+            color: #4CAF50;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* 배지 */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge.daily { background: #E3F2FD; color: #1565C0; }
+        .badge.weekly { background: #F3E5F5; color: #7B1FA2; }
+        .badge.tutorial { background: #E8F5E9; color: #2E7D32; }
+        .badge.event { background: #FFF3E0; color: #E65100; }
+        .badge.streak { background: #FCE4EC; color: #C2185B; }
+
+        /* 요약 박스 */
+        .summary-box {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary-box.yellow {
+            background: #FFF8E1;
+            border-left: 4px solid #FFC107;
+        }
+
+        .summary-box.blue {
+            background: #E3F2FD;
+            border-left: 4px solid #2196F3;
+        }
+
+        .summary-box.green {
+            background: #E8F5E9;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .summary-box.red {
+            background: #FFEBEE;
+            border-left: 4px solid #f44336;
+        }
+
+        /* 플레이스홀더 */
+        .placeholder {
+            background: #fafafa;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        /* 섹션 구분 */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            margin: 32px 0 20px 0;
+        }
+
+        .section-divider span {
+            padding: 6px 16px;
+            background: #333;
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+            margin-left: 12px;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .main-tab-btn {
+                font-size: 12px;
+                padding: 12px 8px;
+            }
+
+            .structure-diagram {
+                flex-direction: column;
+            }
+
+            .sub-tab-nav {
+                flex-direction: column;
+            }
+
+            .sub-tab-btn {
+                width: 100%;
+            }
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.open {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 0;
+            border-radius: 8px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 16px;
+            top: 16px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            background: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            z-index: 10;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #000;
+            background: #f0f0f0;
+        }
+
+        .customer-journey-container {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .customer-journey-container:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <div class="header">
+        <h1>버핏그라운드 플레이트 세계관 설계</h1>
+        <p>Plate Ecosystem Design Document v1.0</p>
+    </div>
+
+    <!-- 메인 탭 -->
+    <div class="main-tab-nav">
+        <button class="main-tab-btn active" onclick="openMainTab('overview')">전체 구조</button>
+        <button class="main-tab-btn acquire" onclick="openMainTab('acquire')">획득</button>
+        <button class="main-tab-btn spend" onclick="openMainTab('spend')">소비</button>
+    </div>
+
+    <!-- ==================== 전체 구조 탭 ==================== -->
+    <div id="overview" class="tab-content active">
+        <div class="card">
+            <h2>📋 플레이트 세계관 전체 구조</h2>
+
+            <div class="structure-diagram">
+                <!-- 획득 -->
+                <div class="diagram-box acquire">
+                    <h3>🟢 획득</h3>
+                    <div class="diagram-flow">
+                        <div class="flow-item">
+                            <strong>1. 고객 경험 정의</strong><br>
+                            <span style="font-size:12px; color:#666;">어떤 경험을 제공할 것인가</span>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-item">
+                            <strong>2. As-Is 정책 분석</strong><br>
+                            <span style="font-size:12px; color:#666;">현재 운영 중인 획득 정책</span>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-item">
+                            <strong>3. Gap 분석</strong><br>
+                            <span style="font-size:12px; color:#666;">부족한 부분 파악</span>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-item">
+                            <strong>4. To-Be 정책</strong><br>
+                            <span style="font-size:12px; color:#666;">개선안 설계</span>
+                        </div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-item">
+                            <strong>5. 딜리버리</strong><br>
+                            <span style="font-size:12px; color:#666;">전달 및 커뮤니케이션</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 소비 -->
+                <div class="diagram-box spend">
+                    <h3>🔵 소비</h3>
+                    <div class="diagram-flow">
+                        <div class="placeholder" style="padding: 60px 20px;">
+                            <p>추후 설계 예정</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📖 이 문서 사용법</h2>
+            <ul style="margin-left: 20px; color: #555; line-height: 2;">
+                <li><strong>획득 탭</strong>: 고객 경험 정의 → As-Is 분석 → Gap 분석 → To-Be 정책 → 딜리버리</li>
+                <li><strong>소비 탭</strong>: 추후 업데이트 예정</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ==================== 획득 탭 ==================== -->
+    <div id="acquire" class="tab-content">
+
+        <!-- 목표 -->
+        <div class="card" style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border: 2px solid #4CAF50;">
+            <h2 style="border: none; padding: 0; margin: 0 0 8px 0; font-size: 18px; color: #2E7D32;">목표</h2>
+            <p style="font-size: 16px; color: #1B5E20;">회원들에게 획득 방식이 명확하고, 버핏 가치를 효과적으로 전달하는 플레이트 세계관을 구축한다</p>
+        </div>
+
+        <!-- 서브 탭 네비게이션 (순차적 흐름) -->
+        <div class="sub-tab-nav">
+            <button class="sub-tab-btn active" onclick="openSubTab('step1')">1. 고객 경험 정의</button>
+            <button class="sub-tab-btn" onclick="openSubTab('step2')">2. As-Is 정책 분석</button>
+            <button class="sub-tab-btn" onclick="openSubTab('step3')">3. Gap 분석</button>
+            <button class="sub-tab-btn" onclick="openSubTab('step4')">4. To-Be 정책</button>
+            <button class="sub-tab-btn" onclick="openSubTab('step5')">5. 딜리버리</button>
+        </div>
+
+        <!-- ========== STEP 1: 고객 경험 정의 ========== -->
+        <div id="step1" class="sub-content active">
+            <div class="card">
+                <h2>1. 고객 경험 정의</h2>
+
+                <div class="summary-box yellow">
+                    <p><strong>💡 이 단계에서는:</strong> 플레이트 획득을 통해 회원에게 제공하고자 하는 고객 경험을 정의합니다.</p>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">번호</th>
+                                <th>고객 경험</th>
+                                <th>설명</th>
+                                <th style="width: 80px;">운동 습관 기여도</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CX1</strong></td>
+                                <td><strong>연속으로 운동</strong></td>
+                                <td>버핏그라운드에서는 운동을 연속으로 꾸준히 이어갈 때 보상을 받는다.</td>
+                                <td style="text-align: center;"><strong style="color: #E65100; font-size: 18px;">★★★★★</strong><br><small style="color: #666;">5점</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CX2</strong></td>
+                                <td><strong>여러 번 운동</strong></td>
+                                <td>버핏그라운드에서는 정해진 기간 동안 운동을 자주 할 때 보상을 받는다.</td>
+                                <td style="text-align: center;"><strong style="color: #E65100; font-size: 18px;">★★★★★</strong><br><small style="color: #666;">5점</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CX3</strong></td>
+                                <td><strong>조금이라도 운동</strong></td>
+                                <td>버핏그라운드에서는 바쁜 날에도 조금이라도 몸을 움직일 때 보상을 받는다.</td>
+                                <td style="text-align: center;"><strong style="color: #FF9800; font-size: 18px;">★★★★</strong><br><small style="color: #666;">4점</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CX4</strong></td>
+                                <td><strong>성장하며 운동</strong></td>
+                                <td>버핏그라운드에서는 과거의 나보다 성장하며 운동할 때 보상을 획득한다.</td>
+                                <td style="text-align: center;"><strong style="color: #FF9800; font-size: 18px;">★★★★</strong><br><small style="color: #666;">4점</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CX5</strong></td>
+                                <td><strong>오래 운동</strong></td>
+                                <td>버핏그라운드에서는 한 번에 오래 운동해 운동량을 충분히 채울 때 보상을 받는다.</td>
+                                <td style="text-align: center;"><strong style="color: #4CAF50; font-size: 18px;">★★★</strong><br><small style="color: #666;">3점</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CX6</strong></td>
+                                <td><strong>다양하게 운동</strong></td>
+                                <td>버핏그라운드에서는 한 가지에만 머무르지 않고 다양하게 운동할 때 보상을 받는다.</td>
+                                <td style="text-align: center;"><strong style="color: #4CAF50; font-size: 18px;">★★★</strong><br><small style="color: #666;">3점</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 24px;">
+                    <p><strong>👉 다음 단계:</strong> 고객 경험을 정의한 후, As-Is 정책이 이 경험들을 제공하고 있는지 분석합니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== STEP 2: As-Is 정책 분석 ========== -->
+        <div id="step2" class="sub-content">
+            <div class="card">
+                <h2>2. As-Is 정책 분석</h2>
+
+                <div class="summary-box yellow">
+                    <p><strong>💡 이 단계에서는:</strong> 현재 운영 중인 플레이트 획득 정책을 정리하고, 각 정책이 정의된 고객 경험을 제공하고 있는지 분석합니다.</p>
+                </div>
+
+                <div class="section-divider">
+                    <span style="background: #2196F3; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">거리 기반 획득 정책</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>보상명</th>
+                                <th>조건</th>
+                                <th>플레이트</th>
+                                <th>주기</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>운동량 자동 지급</strong></td>
+                                <td>운동 거리에 따라 자동 지급<br><small style="color:#666;">10m당 3 PLT</small></td>
+                                <td><strong>하루 최대 1,200</strong></td>
+                                <td>매일</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-divider" style="margin-top: 32px;">
+                    <span style="background: #1976D2; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">미션 기반 획득 정책</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>구분</th>
+                                <th>미션명</th>
+                                <th>조건</th>
+                                <th>플레이트</th>
+                                <th>주기</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge tutorial">튜토리얼</span></td>
+                                <td>첫 출석</td>
+                                <td>최초 출석</td>
+                                <td><strong>5,000</strong></td>
+                                <td>1회</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge tutorial">튜토리얼</span></td>
+                                <td>첫 트레드밀</td>
+                                <td>트레드밀 첫 1km</td>
+                                <td><strong>5,000</strong></td>
+                                <td>1회</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge tutorial">튜토리얼</span></td>
+                                <td>첫 사이클</td>
+                                <td>사이클 첫 1km</td>
+                                <td><strong>5,000</strong></td>
+                                <td>1회</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge tutorial">튜토리얼</span></td>
+                                <td>첫 로잉</td>
+                                <td>로잉 첫 1km</td>
+                                <td><strong>5,000</strong></td>
+                                <td>1회</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge tutorial">튜토리얼</span></td>
+                                <td>스토어 첫 주문</td>
+                                <td>스토어 첫 주문</td>
+                                <td><strong>5,000</strong></td>
+                                <td>1회</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge daily">일간</span></td>
+                                <td>일간 출석 1회</td>
+                                <td>출석 1회</td>
+                                <td><strong>2,000</strong></td>
+                                <td>매일</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge daily">일간</span></td>
+                                <td>일간 유산소 2km</td>
+                                <td>유산소 2km 달성</td>
+                                <td><strong>1,000</strong></td>
+                                <td>매일</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge daily">일간</span></td>
+                                <td>일간 유산소 4km</td>
+                                <td>유산소 4km 달성</td>
+                                <td><strong>2,000</strong></td>
+                                <td>매일</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge weekly">주간</span></td>
+                                <td>주간 출석 3회</td>
+                                <td>주 3회 출석</td>
+                                <td><strong>1,000</strong></td>
+                                <td>매주</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge weekly">주간</span></td>
+                                <td>주간 유산소 8km</td>
+                                <td>주간 유산소 8km 달성</td>
+                                <td><strong>2,000</strong></td>
+                                <td>매주</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge weekly">주간</span></td>
+                                <td>주간 유산소 16km</td>
+                                <td>주간 유산소 16km 달성</td>
+                                <td><strong>3,000</strong></td>
+                                <td>매주</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge event">기념일</span></td>
+                                <td>기념일 출석</td>
+                                <td>특정일 출석</td>
+                                <td><strong>1,000</strong></td>
+                                <td>해당일</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge event">이벤트</span></td>
+                                <td>마라톤 이벤트</td>
+                                <td>42.195km 달성</td>
+                                <td><strong>4,200~25,000</strong></td>
+                                <td>이벤트</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-divider" style="margin-top: 32px;">
+                    <span style="background: #F57F17; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">챌린지 기반 획득 정책</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>구분</th>
+                                <th>미션명</th>
+                                <th>조건</th>
+                                <th>플레이트</th>
+                                <th>주기</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px; color: #999;">현재 운영 중인 챌린지 기반 획득 정책이 없습니다.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-divider">
+                    <span>고객 경험 제공 여부 분석</span>
+                </div>
+
+                <div class="summary-box blue">
+                    <p><strong>📌 분석 방법:</strong> 각 As-Is 정책이 Step 1에서 정의한 고객 경험을 제공하고 있는지 체크합니다.</p>
+                </div>
+
+                <div class="table-container">
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">As-Is 정책</th>
+                                <th>CX1<br><small>연속으로</small></th>
+                                <th>CX2<br><small>여러 번</small></th>
+                                <th>CX3<br><small>조금이라도</small></th>
+                                <th>CX4<br><small>성장하며</small></th>
+                                <th>CX5<br><small>오래</small></th>
+                                <th>CX6<br><small>다양하게</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>운동량 자동 지급</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>튜토리얼 미션</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                            </tr>
+                            <tr>
+                                <td>일간 출석 미션</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>일간 유산소 미션</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>주간 출석 미션</td>
+                                <td class="check">✓</td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>주간 유산소 미션</td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>기념일 미션</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>마라톤 이벤트</td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-divider" style="margin-top: 32px;">
+                    <span>현황 진단: 고객 경험별 충족도 분석</span>
+                </div>
+
+                <div class="section-divider" style="margin-top: 32px;">
+                    <span style="background: #1976D2; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">미션 기반 획득 정책</span>
+                </div>
+                <div class="table-container" style="margin: 16px 0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 120px;">고객 경험</th>
+                                <th>충족 현황</th>
+                                <th style="width: 100px;">운동 습관 기여도</th>
+                                <th style="width: 80px;">충족도</th>
+                                <th style="width: 100px;">우선도</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: #FFEBEE;">
+                                <td><strong>CX1<br>연속으로</strong></td>
+                                <td>주간 단위의 단기 출석만 제공되고 있음. 장기 연속성(4주 이상)을 측정하고 보상하는 정책이 없음.</td>
+                                <td style="text-align: center;"><strong style="color: #E65100; font-size: 16px;">★★★★★</strong><br><small style="color: #666;">5점</small></td>
+                                <td style="text-align: center;"><strong style="color: #FBC02D;">★★★</strong><br><small>3점</small></td>
+                                <td style="text-align: center; background: #FFCDD2;"><span style="color: #d32f2f; font-weight: bold;">높음</span><br><small style="color: #666;">기여도 높음<br>충족도 중간</small></td>
+                            </tr>
+                            <tr style="background: #FFEBEE;">
+                                <td><strong>CX2<br>여러 번</strong></td>
+                                <td>주간 출석 미션(주 3회)으로 여러 번 출석하는 회원에게 기본 보상 제공. 마라톤 이벤트는 비정기적 추가 보상을 제공.</td>
+                                <td style="text-align: center;"><strong style="color: #E65100; font-size: 16px;">★★★★★</strong><br><small style="color: #666;">5점</small></td>
+                                <td style="text-align: center;"><strong style="color: #FBC02D;">★★★</strong><br><small>3점</small></td>
+                                <td style="text-align: center; background: #FFCDD2;"><span style="color: #d32f2f; font-weight: bold;">높음</span><br><small style="color: #666;">기여도 높음<br>충족도 중간</small></td>
+                            </tr>
+                            <tr style="background: #FFF3E0;">
+                                <td><strong>CX4<br>성장하며</strong></td>
+                                <td>과거의 나보다 성장하는 운동 경험에 대한 보상 정책이 전혀 없음. 개인의 기록 갱신이나 성장을 측정하는 미션 부재.</td>
+                                <td style="text-align: center;"><strong style="color: #FF9800; font-size: 16px;">★★★★</strong><br><small style="color: #666;">4점</small></td>
+                                <td style="text-align: center;"><strong style="color: #E65100;">★</strong><br><small>1점</small></td>
+                                <td style="text-align: center; background: #FFE0B2;"><span style="color: #E65100; font-weight: bold;">높음</span><br><small style="color: #666;">기여도 높음<br>충족도 매우 낮음</small></td>
+                            </tr>
+                            <tr style="background: #F5F5F5;">
+                                <td><strong>CX3<br>조금이라도</strong></td>
+                                <td>일간 출석 미션(2,000 PLT)으로 매일 방문하는 회원에 대해 기본 보상 제공. 쉽게 시작할 수 있는 환경이 비교적 잘 구성되어 있음.</td>
+                                <td style="text-align: center;"><strong style="color: #FF9800; font-size: 16px;">★★★★</strong><br><small style="color: #666;">4점</small></td>
+                                <td style="text-align: center;"><strong style="color: #FBC02D;">★★★★</strong><br><small>4점</small></td>
+                                <td style="text-align: center; background: #FFFDE7;"><span style="color: #F57F17; font-weight: bold;">낮음</span><br><small style="color: #666;">기여도 중간<br>충족도 높음</small></td>
+                            </tr>
+                            <tr style="background: #F5F5F5;">
+                                <td><strong>CX5<br>오래</strong></td>
+                                <td>일간/주간 유산소 미션으로 운동량 달성에 대한 기본 보상 제공. 마라톤 이벤트는 비정기적으로 높은 운동량 회원까지 충족시킬 수 있음.</td>
+                                <td style="text-align: center;"><strong style="color: #4CAF50; font-size: 16px;">★★★</strong><br><small style="color: #666;">3점</small></td>
+                                <td style="text-align: center;"><strong style="color: #FBC02D;">★★★★</strong><br><small>4점</small></td>
+                                <td style="text-align: center; background: #FFFDE7;"><span style="color: #F57F17; font-weight: bold;">낮음</span><br><small style="color: #666;">기여도 낮음<br>충족도 높음</small></td>
+                            </tr>
+                            <tr style="background: #F5F5F5;">
+                                <td><strong>CX6<br>다양하게</strong></td>
+                                <td>튜토리얼 미션(첫 트레드밀/사이클/로잉)으로 다양한 기구 체험을 초기에 유도. 그 이후 다양성 장려 정책은 미흡.</td>
+                                <td style="text-align: center;"><strong style="color: #4CAF50; font-size: 16px;">★★★</strong><br><small style="color: #666;">3점</small></td>
+                                <td style="text-align: center;"><strong style="color: #E65100;">★★</strong><br><small>2점</small></td>
+                                <td style="text-align: center; background: #FFF3E0;"><span style="color: #E65100; font-weight: bold;">중간</span><br><small style="color: #666;">기여도 낮음<br>충족도 낮음</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 24px;">
+                    <p><strong>📊 분석 결과:</strong> 운동 습관 기여도는 높지만 충족도가 낮은 고객 경험(CX4, CX1, CX2)을 우선적으로 개선해야 합니다. 이를 통해 회원의 성장, 연속성, 참여 빈도 측면에서 더 강력한 동기부여를 제공할 수 있습니다.</p>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 16px;">
+                    <p><strong>👉 다음 단계:</strong> 분석 결과를 바탕으로 각 고객 경험별 Gap을 분석합니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== STEP 3: Gap 분석 ========== -->
+        <div id="step3" class="sub-content">
+            <div class="card">
+                <h2>3. Gap 분석</h2>
+
+                <div class="summary-box yellow">
+                    <p><strong>💡 이 단계에서는:</strong> As-Is 정책이 고객 경험을 충분히 제공하지 못하는 부분(Gap)을 분석합니다.</p>
+                </div>
+
+                <h3 style="margin-top: 32px;">우선순위 매트릭스: 운동 습관 기여도 vs 충족도</h3>
+                <div class="table-container" style="margin: 24px 0; max-width: 800px;">
+                    <svg viewBox="0 0 600 500" style="width: 100%; border: 1px solid #ddd; border-radius: 8px; background: white;">
+                        <!-- 축 -->
+                        <line x1="80" y1="450" x2="550" y2="450" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <line x1="80" y1="450" x2="80" y2="50" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#999" />
+                            </marker>
+                        </defs>
+
+                        <!-- 축 레이블 -->
+                        <text x="280" y="490" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">충족도 (낮음 ← → 높음)</text>
+                        <text x="20" y="250" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" transform="rotate(-90 20 250)">운동 습관 기여도 (낮음 ← → 높음)</text>
+
+                        <!-- 중앙선 -->
+                        <line x1="80" y1="250" x2="550" y2="250" stroke="#eee" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="315" y1="50" x2="315" y2="450" stroke="#eee" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- 사분면 레이블 및 배경 -->
+                        <rect x="80" y="50" width="235" height="200" fill="#FFEBEE" opacity="0.2"/>
+                        <text x="160" y="80" font-size="12" font-weight="bold" fill="#c62828">즉시 개선</text>
+                        <text x="160" y="100" font-size="11" fill="#c62828">(운동 습관 기여도↑, 충족도↓)</text>
+
+                        <rect x="315" y="50" width="235" height="200" fill="#E8F5E9" opacity="0.2"/>
+                        <text x="395" y="80" font-size="12" font-weight="bold" fill="#2e7d32">지속 유지</text>
+                        <text x="395" y="100" font-size="11" fill="#2e7d32">(운동 습관 기여도↑, 충족도↑)</text>
+
+                        <text x="160" y="340" font-size="12" font-weight="bold" fill="#666">차순위</text>
+                        <text x="160" y="360" font-size="11" fill="#666">(운동 습관 기여도↓, 충족도↓)</text>
+
+                        <text x="395" y="340" font-size="12" font-weight="bold" fill="#388E3C">유지</text>
+                        <text x="395" y="360" font-size="11" fill="#388E3C">(운동 습관 기여도↓, 충족도↑)</text>
+
+                        <!-- CX 포지셔닝 -->
+                        <!-- CX4: 운동 습관 기여도 중간-높음(4), 충족도 매우 낮음(1) -->
+                        <circle cx="120" cy="140" r="27" fill="#E65100" opacity="0.7"/>
+                        <text x="120" y="135" text-anchor="middle" font-size="16" font-weight="bold" fill="white">CX4</text>
+                        <text x="120" y="155" text-anchor="middle" font-size="10" fill="white">성장하며</text>
+
+                        <!-- CX1: 운동 습관 기여도 높음(5), 충족도 낮음(2) -->
+                        <circle cx="180" cy="130" r="30" fill="#D32F2F" opacity="0.7"/>
+                        <text x="180" y="125" text-anchor="middle" font-size="16" font-weight="bold" fill="white">CX1</text>
+                        <text x="180" y="145" text-anchor="middle" font-size="9" fill="white">연속으로</text>
+
+                        <!-- CX2: 운동 습관 기여도 높음(5), 충족도 낮음(2) -->
+                        <circle cx="240" cy="130" r="30" fill="#D32F2F" opacity="0.7"/>
+                        <text x="240" y="125" text-anchor="middle" font-size="16" font-weight="bold" fill="white">CX2</text>
+                        <text x="240" y="145" text-anchor="middle" font-size="9" fill="white">여러 번</text>
+
+                        <!-- CX3: 운동 습관 기여도 중간(4), 충족도 높음(4) -->
+                        <circle cx="470" cy="180" r="25" fill="#66BB6A" opacity="0.7"/>
+                        <text x="470" y="175" text-anchor="middle" font-size="16" font-weight="bold" fill="white">CX3</text>
+                        <text x="470" y="195" text-anchor="middle" font-size="10" fill="white">조금이라도</text>
+
+                        <!-- CX5: 운동 습관 기여도 중간(3), 충족도 중간(3) -->
+                        <circle cx="390" cy="260" r="24" fill="#81C784" opacity="0.7"/>
+                        <text x="390" y="255" text-anchor="middle" font-size="16" font-weight="bold" fill="white">CX5</text>
+                        <text x="390" y="275" text-anchor="middle" font-size="10" fill="white">오래</text>
+
+                        <!-- CX6: 운동 습관 기여도 중간(3), 충족도 중간(3) -->
+                        <circle cx="450" cy="260" r="24" fill="#81C784" opacity="0.7"/>
+                        <text x="450" y="255" text-anchor="middle" font-size="16" font-weight="bold" fill="white">CX6</text>
+                        <text x="450" y="275" text-anchor="middle" font-size="10" fill="white">다양하게</text>
+
+                        <!-- 범례 -->
+                        <text x="85" y="430" font-size="11" fill="#666">원의 크기 = 운동 습관 기여도 (클수록 중요함)</text>
+                    </svg>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 24px;">
+                    <p><strong>📌 분석 결과:</strong></p>
+                    <ul style="margin: 8px 0 0 20px; color: #555;">
+                        <li><strong style="color: #E53935;">즉시 개선(CX4, CX1, CX2):</strong> 운동 습관 기여도는 높으나 충족도가 낮아 회원 경험 저하. 우선적으로 To-Be 정책 적용 필요.</li>
+                        <li><strong style="color: #4CAF50;">유지(CX3, CX5, CX6):</strong> 현재 충족도가 적절하므로 기존 정책 유지하되, 필요시 부분 보강.</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 32px;">우선순위별 Gap 분석</h3>
+
+                <!-- CX4 Gap (우선도: 매우 높음) -->
+                <div class="section-divider" style="display: flex; align-items: center; gap: 12px;">
+                    <span>CX4 Gap 분석</span>
+                    <span style="background: #E65100; color: white; padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: auto;">즉시 개선</span>
+                </div>
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0;">고객 경험: <strong>성장하며 운동</strong></h3>
+                    <p style="color: #666; margin-bottom: 16px;"><strong>관련 As-Is 정책:</strong> (없음)</p>
+                    <div class="summary-box red">
+                        <p><strong>Gap:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li>과거의 나보다 성장하며 운동하는 것에 대한 보상 정책 부재</li>
+                            <li>기록 갱신을 통해 성장하는 회원을 보상하는 체계 미흡</li>
+                        </ul>
+                    </div>
+                    <div class="summary-box green" style="margin-top: 12px;">
+                        <p><strong>To-Be 개선:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li><strong style="color: #1976D2;">[미션 보상]</strong> <strong>주간 기록 갱신 미션</strong> 신규 도입</li>
+                            <li>지난 주 최고 기록 대비 단축 시 보상 제공</li>
+                            <li>개인의 과거 기록과 경쟁하는 구조로 성장하며 운동하는 경험 제공</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CX1 Gap (우선도: 높음) -->
+                <div class="section-divider" style="display: flex; align-items: center; gap: 12px;">
+                    <span>CX1 Gap 분석</span>
+                    <span style="background: #E65100; color: white; padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: auto;">즉시 개선</span>
+                </div>
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0;">고객 경험: <strong>연속으로 운동</strong></h3>
+                    <p style="color: #666; margin-bottom: 16px;"><strong>관련 As-Is 정책:</strong> 주간 출석 미션, 주간 유산소 미션</p>
+                    <div class="summary-box red">
+                        <p><strong>Gap:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li>주간 단위 미션만 존재</li>
+                            <li>월간/장기 연속 출석에 대한 보상 체계 부재</li>
+                            <li>연속성을 직접적으로 측정하고 보상하는 정책 부재</li>
+                        </ul>
+                    </div>
+                    <div class="summary-box green" style="margin-top: 12px;">
+                        <p><strong>To-Be 개선:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li><strong style="color: #F57F17;">[챌린지]</strong> <strong>버핏 스트릭</strong> 도입으로 4주 연속 주 2회 이상 출석 시 보상 제공</li>
+                            <li>연속 출석 주 수라는 기록을 통해 장기적인 운동 습관 형성 유도</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CX2 Gap (우선도: 높음) -->
+                <div class="section-divider" style="display: flex; align-items: center; gap: 12px;">
+                    <span>CX2 Gap 분석</span>
+                    <span style="background: #E65100; color: white; padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: auto;">즉시 개선</span>
+                </div>
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0;">고객 경험: <strong>여러 번 운동</strong></h3>
+                    <p style="color: #666; margin-bottom: 16px;"><strong>관련 As-Is 정책:</strong> 주간 출석 미션 (주 3회), 마라톤 이벤트</p>
+                    <div class="summary-box red">
+                        <p><strong>Gap:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li>주 3회 출석 미션만 존재 (1,000 PLT)</li>
+                            <li>일간 출석(2,000 PLT)보다 훨씬 낮은 보상으로 출석 동기 부족</li>
+                            <li>더 자주 출석하도록 유인하기 위한 충분한 추가 보상 체계 부재</li>
+                        </ul>
+                    </div>
+                    <div class="summary-box green" style="margin-top: 12px;">
+                        <p><strong>To-Be 개선:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li><strong style="color: #1976D2;">[미션 보상]</strong> 주간 3회 출석 미션 도입 (2,000 PLT) - 실현 가능한 목표로 높은 참여도 유도</li>
+                            <li><strong>예상 효과:</strong> 회원 중 약 55-57%의 높은 달성률을 통해 안정적인 보상 제공 및 지속적인 출석 동기 부여</li>
+                            <li><strong style="color: #F57F17;">[챌린지]</strong> <strong>버핏 스트릭</strong> 도입으로 4주 연속 주 2회 이상 출석 시 보상 제공</li>
+                            <li><strong style="color: #F57F17;">[챌린지]</strong> 월간/분기 <strong>버핏 철인 챌린지</strong>(러닝/사이클/로잉)을 통해 누적 운동 보상 제공</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CX3 Gap (우선도: 낮음) -->
+                <div class="section-divider" style="display: flex; align-items: center; gap: 12px;">
+                    <span>CX3 Gap 분석</span>
+                    <span style="background: #4CAF50; color: white; padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: auto;">유지</span>
+                </div>
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0;">고객 경험: <strong>조금이라도 운동</strong></h3>
+                    <p style="color: #666; margin-bottom: 16px;"><strong>관련 As-Is 정책:</strong> 일간 출석 미션, 튜토리얼 미션 (첫 출석), 기념일 미션</p>
+                    <div class="summary-box green">
+                        <p><strong>Gap:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li>잘 갖춰져 있음</li>
+                            <li>매일 출석만으로 2,000 플레이트 획득 가능</li>
+                            <li>진입 장벽이 낮아 회원들이 쉽게 보상을 받을 수 있음</li>
+                            <li>기념일 미션은 일간 출석/튜토리얼 미션과 중복되어 To-Be에서 삭제 예정</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CX5 Gap (우선도: 낮음) -->
+                <div class="section-divider" style="display: flex; align-items: center; gap: 12px;">
+                    <span>CX5 Gap 분석</span>
+                    <span style="background: #4CAF50; color: white; padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: auto;">유지</span>
+                </div>
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0;">고객 경험: <strong>오래 운동</strong></h3>
+                    <p style="color: #666; margin-bottom: 16px;"><strong>관련 As-Is 정책:</strong> 일간 유산소 미션, 주간 유산소 미션, 마라톤 이벤트</p>
+                    <div class="summary-box green">
+                        <p><strong>Gap:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li>상대적으로 잘 갖춰져 있음</li>
+                            <li>마라톤 이벤트는 비정기적</li>
+                            <li>일/주간 미션의 최대 목표(4km/16km)가 높은 운동량 회원에게 충분히 도전적이지 않을 수 있음</li>
+                        </ul>
+                    </div>
+                    <div class="summary-box blue" style="margin-top: 12px;">
+                        <p><strong>To-Be 강화:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li><strong style="color: #F57F17;">[챌린지]</strong> 비정기 마라톤 이벤트를 월간 <strong>버핏 철인 러닝</strong>(42.195km)으로 정례화</li>
+                            <li><strong style="color: #F57F17;">[챌린지]</strong> <strong>버핏 철인 사이클</strong>(180km), <strong>버핏 철인 로잉</strong>(38km) 추가</li>
+                            <li>높은 운동량 회원에게 도전적인 목표 제공</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- CX6 Gap (우선도: 낮음) -->
+                <div class="section-divider" style="display: flex; align-items: center; gap: 12px;">
+                    <span>CX6 Gap 분석</span>
+                    <span style="background: #4CAF50; color: white; padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: auto;">유지</span>
+                </div>
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0;">고객 경험: <strong>다양하게 운동</strong></h3>
+                    <p style="color: #666; margin-bottom: 16px;"><strong>관련 As-Is 정책:</strong> 튜토리얼 미션 (첫 트레드밀/사이클/로잉)</p>
+                    <div class="summary-box red">
+                        <p><strong>Gap:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li>튜토리얼 이후 다양한 운동기구 사용을 장려하는 정책 부재</li>
+                            <li>유산소 미션이 기구별로 구분되지 않아 한 가지 기구만 사용해도 달성 가능</li>
+                        </ul>
+                    </div>
+                    <div class="summary-box green" style="margin-top: 12px;">
+                        <p><strong>To-Be 개선:</strong></p>
+                        <ul style="margin: 8px 0 0 20px; color: #555;">
+                            <li><strong style="color: #1976D2;">[미션 보상]</strong> <strong>튜토리얼 미션</strong>에 첫 리커버리 이용 추가 (5,000 PLT)로 다양한 시설 경험 유도</li>
+                            <li><strong style="color: #F57F17;">[챌린지]</strong> 분기 <strong>버핏 철인 챌린지</strong>에서 러닝/사이클/로잉 3종목 모두 달성 시 철인 뱃지와 추가 보상 제공</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 24px;">
+                    <p><strong>👉 다음 단계:</strong> Gap을 해결하기 위한 To-Be 정책을 설계합니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== STEP 4: To-Be 정책 ========== -->
+        <div id="step4" class="sub-content">
+            <div class="card">
+                <h2>4. To-Be 정책</h2>
+
+                <div class="summary-box yellow">
+                    <p><strong>💡 이 단계에서는:</strong> Gap 분석에서 발견한 부족한 부분을 해결하기 위한 새로운 정책을 설계합니다.</p>
+                </div>
+
+                <!-- 거리 기반 획득 정책 -->
+                <div class="section-divider">
+                    <span style="background: #2196F3; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">거리 기반 획득 정책</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>보상명</th>
+                                <th>내용</th>
+                                <th>기대효과</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>운동량 자동 지급</strong></td>
+                                <td>운동 거리에 따라 자동으로 PLT 지급<br><small style="color:#666;">10m당 3 PLT (하루 최대 1,200 PLT)</small></td>
+                                <td><strong style="color:#4CAF50;">기본 보상</strong><br><small style="color:#666;">조금이라도 운동,<br>오래 운동 강화</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 미션 기반 획득 정책 -->
+                <div class="section-divider" style="margin-top: 32px;">
+                    <span style="background: #1976D2; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">미션 기반 획득 정책</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>미션명</th>
+                                <th>현재 (As-Is)</th>
+                                <th>변경 (To-Be)</th>
+                                <th style="width: 140px;">기대효과</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: #FFF3E0; border: 2px solid #E65100;">
+                                <td><strong style="color: #E65100;">⭐ 주간 기록 갱신 미션</strong></td>
+                                <td>(신규)</td>
+                                <td>지난 주 최고 기록 대비 단축 시 3,000 PLT<br><small style="color:#666;">매주 제공</small></td>
+                                <td><strong style="color:#E65100;">CX4 강화</strong><br><small style="color:#666;">성장하며 운동<br><strong>우선순위 1순위</strong></small></td>
+                            </tr>
+                            <tr style="background: #FFEBEE; border: 2px solid #D32F2F;">
+                                <td><strong style="color: #D32F2F;">⭐ 주간 출석 미션</strong></td>
+                                <td>주 3회 출석 시 1,000 PLT</td>
+                                <td><strong>주 3회: 2,000 PLT</strong></td>
+                                <td><strong style="color:#D32F2F;">CX2 강화</strong><br><small style="color:#666;">여러 번 운동<br>55-57% 달성률<br><strong>우선순위 높음</strong><br><br>실현 가능한 목표로<br>높은 참여도 유지</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>튜토리얼 미션</strong></td>
+                                <td>체크인, 유산소 운동, B-Store 이용</td>
+                                <td><strong>리커버리 추가</strong><br><small style="color:#666;">첫 리커버리 이용 시 5,000 PLT</small></td>
+                                <td><strong style="color:#E65100;">CX6 강화</strong><br><small style="color:#666;">다양하게 운동</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>일간 출석 미션</strong></td>
+                                <td>2,000 PLT 획득</td>
+                                <td><strong>버핏 리워드 박스</strong> 획득<br><small style="color:#666;">고정 1,000 PLT + 퓨얼바 음료 조각 (확률)</small></td>
+                                <td><span style="color:#9C27B0;">재미 요소</span><br><small style="color:#666;">추가</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>기념일 미션</strong></td>
+                                <td>특정일 출석 시 1,000 PLT</td>
+                                <td><strong style="color:#f44336;">삭제</strong><br><small style="color:#666;">일간 출석/튜토리얼 미션과 중복</small></td>
+                                <td><span style="color:#666;">정책<br>간소화</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 챌린지 기반 획득 정책 -->
+                <div class="section-divider" style="margin-top: 32px;">
+                    <span style="background: #F57F17; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">챌린지 기반 획득 정책</span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>챌린지명</th>
+                                <th>조건</th>
+                                <th>플레이트</th>
+                                <th>주기</th>
+                                <th style="width: 100px;">해결 CX</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 스트릭 미션 - 우선순위 높음 -->
+                            <tr style="background: #FCE4EC; border: 2px solid #D32F2F;">
+                                <td><strong style="color: #D32F2F;">⭐ 버핏 스트릭</strong></td>
+                                <td>4주 연속 주 2회 이상 출석</td>
+                                <td>
+                                    <strong>10,000</strong> (기본)<br>
+                                    <small style="color:#666;">
+                                        +1,000 (10회↑) / +2,000 (15회↑)<br>
+                                        +3,000 (20회↑) / +4,000 (25회↑)
+                                    </small>
+                                </td>
+                                <td>4주</td>
+                                <td><strong style="color:#D32F2F;">CX1, CX2</strong><br><small style="color:#666;">연속으로,<br>여러 번<br><strong>우선순위 높음</strong></small></td>
+                            </tr>
+                            <!-- 월간 철인 챌린지 -->
+                            <tr>
+                                <td><strong>버핏 철인 러닝</strong> <span style="color:#4CAF50; font-size:11px;">(수정)</span></td>
+                                <td>한 달간 누적 운동 거리 42.195km</td>
+                                <td><strong>20,000</strong></td>
+                                <td>매월</td>
+                                <td><strong style="color:#E65100;">CX2, CX5</strong><br><small style="color:#666;">여러 번,<br>오래 운동</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>버핏 철인 사이클</strong> <span style="color:#E65100; font-size:11px;">(신규)</span></td>
+                                <td>한 달간 누적 운동 거리 180km</td>
+                                <td><strong>20,000</strong></td>
+                                <td>매월</td>
+                                <td><strong style="color:#E65100;">CX2, CX5</strong><br><small style="color:#666;">여러 번,<br>오래 운동</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>버핏 철인 로잉</strong> <span style="color:#E65100; font-size:11px;">(신규)</span></td>
+                                <td>한 달간 누적 운동 거리 38km</td>
+                                <td><strong>20,000</strong></td>
+                                <td>매월</td>
+                                <td><strong style="color:#E65100;">CX2, CX5</strong><br><small style="color:#666;">여러 번,<br>오래 운동</small></td>
+                            </tr>
+                            <!-- 분기간 철인 챌린지 -->
+                            <tr>
+                                <td><strong>버핏 철인 챌린지</strong></td>
+                                <td>월간 철인 러닝/사이클/로잉 챌린지<br>모두 달성 시 철인 뱃지 획득</td>
+                                <td><strong>30,000</strong></td>
+                                <td>분기</td>
+                                <td><strong style="color:#E65100;">CX2, CX5,<br>CX6</strong><br><small style="color:#666;">여러 번,<br>오래,<br>다양하게</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- To-Be 매트릭스 -->
+                <div class="section-divider">
+                    <span>To-Be 정책 적용 후 매트릭스 (예상)</span>
+                </div>
+
+                <div class="table-container">
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">To-Be 정책</th>
+                                <th>CX1<br><small>연속으로</small></th>
+                                <th>CX2<br><small>여러 번</small></th>
+                                <th>CX3<br><small>조금이라도</small></th>
+                                <th>CX4<br><small>성장하며</small></th>
+                                <th>CX5<br><small>오래</small></th>
+                                <th>CX6<br><small>다양하게</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>튜토리얼 미션</strong> <span style="color:#4CAF50; font-size:11px;">(수정)</span></td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓✓</td>
+                            </tr>
+                            <tr>
+                                <td>일간 출석 미션</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>일간 유산소 미션</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><strong>주간 출석 미션</strong> <span style="color:#4CAF50; font-size:11px;">(수정)</span></td>
+                                <td></td>
+                                <td class="check">✓✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>주간 유산소 미션</td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><strong>주간 기록 갱신 미션</strong> <span style="color:#E65100; font-size:11px;">(신규)</span></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓✓</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td><strong>버핏 철인 챌린지</strong> <span style="color:#E65100; font-size:11px;">(신규/수정)</span><br><small style="color:#666;">러닝/사이클/로잉 월간 챌린지 + 분기 통합 챌린지</small></td>
+                                <td></td>
+                                <td class="check">✓✓</td>
+                                <td></td>
+                                <td></td>
+                                <td class="check">✓✓</td>
+                                <td class="check">✓✓</td>
+                            </tr>
+                            <tr>
+                                <td><strong>버핏 스트릭</strong> <span style="color:#E65100; font-size:11px;">(신규)</span></td>
+                                <td class="check">✓✓</td>
+                                <td class="check">✓✓</td>
+                                <td class="check">✓</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- To-Be 개선 효과: 사분면 매트릭스 -->
+                <div class="section-divider">
+                    <span>To-Be 정책 적용 후 개선 효과</span>
+                </div>
+
+                <div class="table-container" style="margin: 24px 0; max-width: 800px;">
+                    <svg viewBox="0 0 600 500" style="width: 100%; border: 1px solid #ddd; border-radius: 8px; background: white;">
+                        <!-- 축 -->
+                        <line x1="80" y1="450" x2="550" y2="450" stroke="#999" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <line x1="80" y1="450" x2="80" y2="50" stroke="#999" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <defs>
+                            <marker id="arrowhead2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#999" />
+                            </marker>
+                        </defs>
+
+                        <!-- 축 레이블 -->
+                        <text x="280" y="490" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">충족도 (낮음 ← → 높음)</text>
+                        <text x="20" y="250" text-anchor="middle" font-size="14" font-weight="bold" fill="#333" transform="rotate(-90 20 250)">운동 습관 기여도 (낮음 ← → 높음)</text>
+
+                        <!-- 중앙선 -->
+                        <line x1="80" y1="250" x2="550" y2="250" stroke="#eee" stroke-width="1" stroke-dasharray="5,5"/>
+                        <line x1="315" y1="50" x2="315" y2="450" stroke="#eee" stroke-width="1" stroke-dasharray="5,5"/>
+
+                        <!-- 사분면 레이블 및 배경 -->
+                        <rect x="80" y="50" width="235" height="200" fill="#E8F5E9" opacity="0.3"/>
+                        <text x="160" y="80" font-size="12" font-weight="bold" fill="#2e7d32">⬆ 개선</text>
+                        <text x="160" y="100" font-size="10" fill="#2e7d32">(운동 습관 기여도↑, 충족도↑)</text>
+
+                        <rect x="315" y="50" width="235" height="200" fill="#E8F5E9" opacity="0.3"/>
+                        <text x="395" y="80" font-size="12" font-weight="bold" fill="#2e7d32">지속 유지</text>
+                        <text x="395" y="100" font-size="10" fill="#2e7d32">(운동 습관 기여도↑, 충족도↑)</text>
+
+                        <text x="160" y="340" font-size="12" font-weight="bold" fill="#666">차순위</text>
+                        <text x="160" y="360" font-size="10" fill="#666">(운동 습관 기여도↓, 충족도↓)</text>
+
+                        <text x="395" y="340" font-size="12" font-weight="bold" fill="#4CAF50">✓ 유지</text>
+                        <text x="395" y="360" font-size="10" fill="#4CAF50">(운동 습관 기여도↓, 충족도↑)</text>
+
+                        <!-- As-Is 포지셔닝 (개선 전) - 파란색 원 -->
+                        <!-- CX4 As-Is -->
+                        <circle cx="120" cy="140" r="27" fill="#2196F3" opacity="0.35"/>
+                        <text x="120" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="white">성장</text>
+
+                        <!-- CX1 As-Is -->
+                        <circle cx="180" cy="130" r="30" fill="#2196F3" opacity="0.35"/>
+                        <text x="180" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="white">연속</text>
+
+                        <!-- CX2 As-Is -->
+                        <circle cx="240" cy="130" r="30" fill="#2196F3" opacity="0.35"/>
+                        <text x="240" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="white">여러번</text>
+
+                        <!-- CX3 As-Is (변화 없음) -->
+                        <circle cx="470" cy="180" r="25" fill="#2196F3" opacity="0.35"/>
+                        <text x="470" y="180" text-anchor="middle" font-size="11" font-weight="bold" fill="white">조금</text>
+
+                        <!-- CX5 As-Is -->
+                        <circle cx="390" cy="260" r="24" fill="#2196F3" opacity="0.35"/>
+                        <text x="390" y="260" text-anchor="middle" font-size="12" font-weight="bold" fill="white">오래</text>
+
+                        <!-- CX6 As-Is -->
+                        <circle cx="450" cy="260" r="24" fill="#2196F3" opacity="0.35"/>
+                        <text x="450" y="260" text-anchor="middle" font-size="11" font-weight="bold" fill="white">다양</text>
+
+                        <!-- CX 포지셔닝 (To-Be 개선 후) - 초록색 원 -->
+                        <!-- CX4 To-Be: 개선 화살표 -->
+                        <path d="M 135 140 Q 160 135 185 140" stroke="#1976D2" stroke-width="1.5" fill="none" marker-end="url(#arrowhead3)" stroke-dasharray="6,3" opacity="0.5"/>
+                        <circle cx="200" cy="140" r="27" fill="#4CAF50" opacity="0.8"/>
+                        <text x="200" y="140" text-anchor="middle" font-size="12" font-weight="bold" fill="white">성장</text>
+
+                        <!-- CX1 To-Be: 개선 화살표 -->
+                        <path d="M 195 120 Q 230 105 265 95" stroke="#1976D2" stroke-width="1.5" fill="none" marker-end="url(#arrowhead3)" stroke-dasharray="6,3" opacity="0.5"/>
+                        <circle cx="280" cy="100" r="30" fill="#4CAF50" opacity="0.8"/>
+                        <text x="280" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="white">연속</text>
+
+                        <!-- CX2 To-Be: 개선 화살표 -->
+                        <path d="M 255 120 Q 290 110 325 95" stroke="#1976D2" stroke-width="1.5" fill="none" marker-end="url(#arrowhead3)" stroke-dasharray="6,3" opacity="0.5"/>
+                        <circle cx="340" cy="100" r="30" fill="#4CAF50" opacity="0.8"/>
+                        <text x="340" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="white">여러번</text>
+
+                        <!-- CX3 To-Be: 유지 (화살표 없음) -->
+                        <circle cx="470" cy="180" r="25" fill="#4CAF50" opacity="0.8"/>
+                        <text x="470" y="180" text-anchor="middle" font-size="11" font-weight="bold" fill="white">조금</text>
+
+                        <!-- CX5 To-Be: 개선 화살표 -->
+                        <path d="M 400 255 Q 415 243 430 228" stroke="#1976D2" stroke-width="1.5" fill="none" marker-end="url(#arrowhead3)" stroke-dasharray="6,3" opacity="0.5"/>
+                        <circle cx="430" cy="220" r="24" fill="#4CAF50" opacity="0.8"/>
+                        <text x="430" y="220" text-anchor="middle" font-size="12" font-weight="bold" fill="white">오래</text>
+
+                        <!-- CX6 To-Be: 개선 화살표 -->
+                        <path d="M 460 255 Q 475 243 490 228" stroke="#1976D2" stroke-width="1.5" fill="none" marker-end="url(#arrowhead3)" stroke-dasharray="6,3" opacity="0.5"/>
+                        <circle cx="490" cy="220" r="24" fill="#4CAF50" opacity="0.8"/>
+                        <text x="490" y="220" text-anchor="middle" font-size="11" font-weight="bold" fill="white">다양</text>
+
+                        <defs>
+                            <marker id="arrowhead3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#1976D2" />
+                            </marker>
+                        </defs>
+
+                        <!-- 범례 -->
+                        <text x="85" y="430" font-size="11" fill="#666"><tspan fill="#2196F3" font-weight="bold">●</tspan>파란색(현재) → <tspan fill="#4CAF50" font-weight="bold">●</tspan>초록색(목표): 개선되는 CX</text>
+                    </svg>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 24px;">
+                    <p><strong>📊 To-Be 적용 효과:</strong></p>
+                    <ul style="margin: 8px 0 0 20px; color: #555;">
+                        <li><strong style="color: #2e7d32;">CX4 (성장하며 운동)</strong>: 주간 기록 갱신 미션 추가로 충족도 ⬆ (1점 → 4점)</li>
+                        <li><strong style="color: #2e7d32;">CX1 (연속으로 운동)</strong>: 버핏 스트릭 도입으로 충족도 ⬆ (2점 → 4점)</li>
+                        <li><strong style="color: #2e7d32;">CX2 (여러 번 운동)</strong>: 주간 출석 미션 강화 + 챌린지로 충족도 ⬆ (2점 → 4점)</li>
+                        <li><strong style="color: #4CAF50;">CX5 (오래 운동)</strong>: 버핏 철인 챌린지 추가로 충족도 개선</li>
+                        <li><strong style="color: #4CAF50;">CX6 (다양하게 운동)</strong>: 버핏 철인 챌린지 추가로 충족도 개선</li>
+                        <li><strong style="color: #4CAF50;">CX3 (조금이라도 운동)</strong>: 현재 수준 유지</li>
+                    </ul>
+                </div>
+
+                <div class="summary-box green" style="margin-top: 24px;">
+                    <p><strong>✅ 기대 효과:</strong> 모든 고객 경험(CX1~CX6)에 대해 충분한 정책이 마련되어, 회원들이 다양한 방식으로 운동하며 보상받을 수 있는 체계 완성. 특히 우선순위 높았던 CX4, CX1, CX2의 개선으로 회원 만족도 대폭 상승 기대</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== STEP 5: 딜리버리 ========== -->
+        <div id="step5" class="sub-content">
+            <div class="card">
+                <h2>5. 딜리버리</h2>
+
+                <div class="summary-box yellow">
+                    <p><strong>💡 이 단계에서는:</strong> To-Be 정책별로 회원들에게 어떻게 전달하고, 화면을 어떻게 구성할 것인지 설계합니다.</p>
+                </div>
+
+                <!-- ===== 즉시 개선 정책 (우선순위 높음) ===== -->
+                <div class="section-divider">
+                    <span style="background: #E65100; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;">즉시 개선 정책 (우선순위 높음)</span>
+                </div>
+
+                <!-- 주간 기록 갱신 미션 -->
+                <div class="card" style="background: #FFF3E0; margin: 0 0 20px 0; border-left: 4px solid #E65100;">
+                    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                        <span class="badge weekly">주간</span>
+                        <strong style="color: #E65100;">⭐ 주간 기록 갱신 미션</strong>
+                        <span style="font-size: 12px; color: #E65100; margin-left: auto;">CX4 (우선순위 1순위)</span>
+                    </h3>
+                    <div class="table-container" style="margin: 16px 0;">
+                        <table>
+                            <tr>
+                                <th style="width: 120px;">대상 종목</th>
+                                <td>
+                                    <strong>트레드밀 / 사이클 / 로잉</strong> (유산소 3종목)
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>조건</th>
+                                <td>
+                                    <ol style="margin: 0; padding-left: 20px; color: #555;">
+                                        <li>세션당 최소 <strong>1km 이상</strong> 운동 필요</li>
+                                        <li>해당 세션에서 <strong>1km 최고 구간 시간</strong>을 측정</li>
+                                        <li>지난 주 1km 최고 기록보다 <strong>단축</strong> 시 달성</li>
+                                    </ol>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>보상</th>
+                                <td><strong>3,000 PLT</strong></td>
+                            </tr>
+                            <tr>
+                                <th>기대효과</th>
+                                <td>
+                                    <strong>지난 주의 나와 경쟁</strong>하는 구조로, 단순히 오래 운동하는 것이 아닌 <strong>성장하며 운동</strong>을 유도.<br>
+                                    매주 자신의 기록을 갱신하려는 동기 부여 제공
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>기술 검증</th>
+                                <td>
+                                    <span style="color:#2E7D32;">✓ 데이터 확인 완료</span><br>
+                                    <small style="color:#666;">b_class_cnfplaylog 테이블에서 3초 단위 거리/시간 데이터 수집 중. 1km 최고 구간 계산 가능</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>고객 여정</th>
+                                <td>
+                                    <div id="customerJourneyContainer" class="customer-journey-container" style="width: 100%; overflow-x: auto; margin: 16px 0; text-align: center;">
+                                        <svg viewBox="0 0 2550 840" style="display: inline-block; height: auto;">
+                                            <!-- 제목 -->
+                                            <text x="1275" y="75" font-size="42" font-weight="bold" text-anchor="middle" fill="#333">주간 기록 갱신(Weekly PB) - 고객 여정</text>
+
+                                            <!-- 단계 0: 인지 -->
+                                            <rect x="405" y="180" width="300" height="225" fill="#FFF3E0" stroke="#E65100" stroke-width="6" rx="12"/>
+                                            <text x="555" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#E65100">0단계: 인지</text>
+                                            <text x="555" y="282" font-size="27" text-anchor="middle" fill="#333">박스 노출</text>
+                                            <text x="555" y="318" font-size="24" text-anchor="middle" fill="#666">지난주 PB</text>
+                                            <text x="555" y="348" font-size="24" text-anchor="middle" fill="#666">확인 &amp; 탭</text>
+
+                                            <!-- 화살표 1 -->
+                                            <line x1="705" y1="291" x2="765" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 1: 탐색 -->
+                                            <rect x="765" y="180" width="300" height="225" fill="#FCE4EC" stroke="#D32F2F" stroke-width="6" rx="12"/>
+                                            <text x="915" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#D32F2F">1단계: 탐색</text>
+                                            <text x="915" y="282" font-size="27" text-anchor="middle" fill="#333">뱃지 상세 확인</text>
+                                            <text x="915" y="318" font-size="24" text-anchor="middle" fill="#666">- 지난주 PB</text>
+                                            <text x="915" y="348" font-size="24" text-anchor="middle" fill="#666">- 보상 상태</text>
+
+                                            <!-- 화살표 2 -->
+                                            <line x1="1065" y1="291" x2="1125" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 2: 실행 -->
+                                            <rect x="1125" y="180" width="300" height="225" fill="#E3F2FD" stroke="#1976D2" stroke-width="6" rx="12"/>
+                                            <text x="1275" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#1976D2">2단계: 실행</text>
+                                            <text x="1275" y="282" font-size="27" text-anchor="middle" fill="#333">운동 수행</text>
+                                            <text x="1275" y="315" font-size="24" text-anchor="middle" fill="#666">러닝/사이클</text>
+                                            <text x="1275" y="345" font-size="24" text-anchor="middle" fill="#666">/로잉</text>
+
+                                            <!-- 화살표 3 -->
+                                            <line x1="1425" y1="291" x2="1485" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 3: 판정 -->
+                                            <rect x="1485" y="180" width="300" height="225" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="6" rx="12"/>
+                                            <text x="1635" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#7B1FA2">3단계: 판정</text>
+                                            <text x="1635" y="282" font-size="27" text-anchor="middle" fill="#333">자동 분석</text>
+                                            <text x="1635" y="318" font-size="24" text-anchor="middle" fill="#666">best 1km 계산</text>
+                                            <text x="1635" y="348" font-size="24" text-anchor="middle" fill="#666">지난주 PB 비교</text>
+
+                                            <!-- 화살표 4 -->
+                                            <line x1="1785" y1="291" x2="1845" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 4: 피드백 -->
+                                            <rect x="1845" y="180" width="300" height="225" fill="#E8F5E9" stroke="#2E7D32" stroke-width="6" rx="12"/>
+                                            <text x="1995" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#2E7D32">4단계: 피드백</text>
+                                            <text x="1995" y="282" font-size="27" text-anchor="middle" fill="#333">결과 알림</text>
+                                            <text x="1995" y="318" font-size="24" text-anchor="middle" fill="#666">✓ 성공:</text>
+                                            <text x="1995" y="348" font-size="24" text-anchor="middle" fill="#666">보상 지급</text>
+
+                                            <!-- 혼란 방지 문구 박스 -->
+                                            <rect x="225" y="510" width="2100" height="75" fill="#FFF9C4" stroke="#F57F17" stroke-width="3" rx="9"/>
+                                            <text x="1275" y="561" font-size="24" font-weight="bold" text-anchor="middle" fill="#F57F17">💡 주의: 보상은 주 1회만 지급 | 이번주 이후 기록 갱신 시에는 기록만 업데이트 | 업데이트된 기록이 다음주 기준</text>
+
+                                            <!-- 화살표 마커 정의 -->
+                                            <defs>
+                                                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#999" />
+                                                </marker>
+                                                <marker id="arrowhead-orange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#E65100" />
+                                                </marker>
+                                            </defs>
+                                        </svg>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>화면 구성</th>
+                                <td>
+                                    <div style="width: 100%; margin: 16px 0;">
+                                        <!-- 스크린샷 갤러리 -->
+                                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                                            <div style="text-align: center;">
+                                                <img src="file:///Users/sonny/Downloads/주간 기록 갱신 미션 화면 구성/Gemini_Generated_Image_boj1xcboj1xcboj1.png" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" />
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <img src="file:///Users/sonny/Downloads/주간 기록 갱신 미션 화면 구성/Gemini_Generated_Image_tqyf0ptqyf0ptqyf.png" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" />
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <img src="file:///Users/sonny/Downloads/주간 기록 갱신 미션 화면 구성/Gemini_Generated_Image_gtfam6gtfam6gtfa.png" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" />
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <img src="file:///Users/sonny/Downloads/주간 기록 갱신 미션 화면 구성/Gemini_Generated_Image_2wwu92wwu92wwu92.png" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" />
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <img src="file:///Users/sonny/Downloads/주간 기록 갱신 미션 화면 구성/Gemini_Generated_Image_o9ok8yo9ok8yo9ok.png" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" />
+                                            </div>
+                                            <div style="text-align: center;">
+                                                <img src="file:///Users/sonny/Downloads/주간 기록 갱신 미션 화면 구성/Gemini_Generated_Image_s2ahmns2ahmns2ah.png" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 주간 출석 미션 -->
+                <div class="card" style="background: #FFEBEE; margin: 0 0 20px 0; border-left: 4px solid #D32F2F;">
+                    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                        <span class="badge weekly">주간</span>
+                        <strong style="color: #D32F2F;">⭐ 주간 출석 미션</strong>
+                        <span style="font-size: 12px; color: #D32F2F; margin-left: auto;">CX2 (우선순위 높음)</span>
+                    </h3>
+                    <div class="table-container" style="margin: 16px 0;">
+                        <table>
+                            <tr>
+                                <th style="width: 120px;">미션</th>
+                                <td>
+                                    <strong>주간 3회 출석</strong><br>
+                                    <small style="color:#666;">주 3회 이상 출석으로 운동 습관 형성 유도</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>보상</th>
+                                <td><strong>2,000 PLT</strong></td>
+                            </tr>
+                            <tr>
+                                <th>기대효과</th>
+                                <td>
+                                    <strong>적정 목표치 설정</strong>으로 실현 가능한 달성률 확보. 회원 중 약 55.6%가 달성 가능한 수준으로, 높은 참여도와 만족도 기대<br><br>
+                                    <strong style="color: #D32F2F;">💰 비용 효율화:</strong>
+                                    <ul style="margin: 8px 0 0 20px; font-size: 13px; color: #555;">
+                                        <li><strong>과거 방식</strong> (출석×2,000 + 3회달성×1,000): 월 약 8,311만 PLT</li>
+                                        <li><strong>새로운 방식</strong> (출석×1,000 + 3회달성×2,000): 월 약 4,556만 PLT</li>
+                                        <li><strong>월간 감소액: 약 3,755만 PLT (45.2% 감소)</strong></li>
+                                        <li><strong>연간 감소액: 약 4.5억 PLT</strong></li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>고객 여정</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                            <tr>
+                                <th>화면 구성</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 버핏 스트릭 -->
+                <div class="card" style="background: #FCE4EC; margin: 0 0 20px 0; border-left: 4px solid #D32F2F;">
+                    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                        <span class="badge challenge" style="background: #D32F2F; color: white;">챌린지</span>
+                        <strong style="color: #D32F2F;">⭐ 버핏 스트릭</strong>
+                        <span style="font-size: 12px; color: #D32F2F; margin-left: auto;">CX1, CX2 (우선순위 높음)</span>
+                    </h3>
+                    <div class="table-container" style="margin: 16px 0;">
+                        <table>
+                            <tr>
+                                <th style="width: 120px;">조건</th>
+                                <td>4주 연속 주 2회 이상 출석<br><small style="color:#666;">매주 2회 이상 출석 시 해당 주 인정</small></td>
+                            </tr>
+                            <tr>
+                                <th>기본 보상</th>
+                                <td><strong>10,000 PLT</strong> (4주 연속 출석 달성 시)</td>
+                            </tr>
+                            <tr>
+                                <th>추가 보상</th>
+                                <td>
+                                    4주간 총 출석 횟수에 따른 보너스:
+                                    <ul style="margin: 8px 0 0 20px; color: #555;">
+                                        <li>10회 이상: <strong>+1,000 PLT</strong></li>
+                                        <li>15회 이상: <strong>+2,000 PLT</strong></li>
+                                        <li>20회 이상: <strong>+3,000 PLT</strong></li>
+                                        <li>25회 이상: <strong>+4,000 PLT</strong></li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>기록 연장<br>아이템</th>
+                                <td>
+                                    <strong>아이템명:</strong> 기록 연장 (기록 연장 아이템)<br>
+                                    <strong>가격:</strong> 1회 운동 출석당 <strong>2,000 PLT</strong><br>
+                                    <strong>판매처:</strong> B-store<br>
+                                    <strong>용도:</strong> 주간 출석 2회 미만 시 자동 적용 (1회 부족 시 1개, 0회 시 2개)<br>
+                                    <strong>보유 한도:</strong> 최대 2개
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>기대효과</th>
+                                <td><strong>연속 출석 주 수</strong>라는 기록을 만들어, 회원들에게 더 자주, 연속적으로 운동할 수 있는 동기 부여</td>
+                            </tr>
+                            <tr>
+                                <th>고객 여정</th>
+                                <td>
+                                    <div id="bufitStreakJourneyContainer" class="customer-journey-container" style="width: 100%; overflow-x: auto; margin: 16px 0;">
+                                        <svg viewBox="0 0 2550 840" style="display: inline-block; height: auto;">
+                                            <g transform="translate(225, 0)">
+                                            <!-- 제목 -->
+                                            <text x="1095" y="75" font-size="42" font-weight="bold" text-anchor="middle" fill="#333">버핏 스트릭 (Streak) - 고객 여정</text>
+
+                                            <!-- 단계 0: 홈 인지 -->
+                                            <rect x="45" y="180" width="300" height="225" fill="#FCE4EC" stroke="#D32F2F" stroke-width="6" rx="12"/>
+                                            <text x="195" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#D32F2F">0단계: 인지</text>
+                                            <text x="195" y="282" font-size="27" text-anchor="middle" fill="#333">홈 화면</text>
+                                            <text x="195" y="318" font-size="24" text-anchor="middle" fill="#666">🔥 위젯</text>
+                                            <text x="195" y="348" font-size="24" text-anchor="middle" fill="#666">(n주 연속)</text>
+
+                                            <!-- 화살표 1 -->
+                                            <line x1="345" y1="291" x2="405" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 1: 탐색 -->
+                                            <rect x="405" y="180" width="300" height="225" fill="#FCE4EC" stroke="#D32F2F" stroke-width="6" rx="12"/>
+                                            <text x="555" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#D32F2F">1단계: 탐색</text>
+                                            <text x="555" y="282" font-size="27" text-anchor="middle" fill="#333">스트릭 상세</text>
+                                            <text x="555" y="318" font-size="24" text-anchor="middle" fill="#666">누적 주 수</text>
+                                            <text x="555" y="348" font-size="24" text-anchor="middle" fill="#666">4주 진행도</text>
+
+                                            <!-- 화살표 2 -->
+                                            <line x1="705" y1="291" x2="765" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 2: 참여 -->
+                                            <rect x="765" y="180" width="300" height="225" fill="#E3F2FD" stroke="#1976D2" stroke-width="6" rx="12"/>
+                                            <text x="915" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#1976D2">2단계: 참여</text>
+                                            <text x="915" y="282" font-size="27" text-anchor="middle" fill="#333">시작 결정</text>
+                                            <text x="915" y="318" font-size="24" text-anchor="middle" fill="#666">"시작" 버튼</text>
+                                            <text x="915" y="348" font-size="24" text-anchor="middle" fill="#666">클릭</text>
+
+                                            <!-- 화살표 3 -->
+                                            <line x1="1065" y1="291" x2="1125" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 3: 진행 -->
+                                            <rect x="1125" y="180" width="300" height="225" fill="#F3E5F5" stroke="#7B1FA2" stroke-width="6" rx="12"/>
+                                            <text x="1275" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#7B1FA2">3단계: 진행</text>
+                                            <text x="1275" y="282" font-size="27" text-anchor="middle" fill="#333">주간 운동</text>
+                                            <text x="1275" y="318" font-size="24" text-anchor="middle" fill="#666">0/2 → 1/2</text>
+                                            <text x="1275" y="348" font-size="24" text-anchor="middle" fill="#666">→ 2/2</text>
+
+                                            <!-- 화살표 4 -->
+                                            <line x1="1425" y1="291" x2="1485" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 4: 주 마감 -->
+                                            <rect x="1485" y="180" width="300" height="225" fill="#E8F5E9" stroke="#2E7D32" stroke-width="6" rx="12"/>
+                                            <text x="1635" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#2E7D32">4단계: 주 마감</text>
+                                            <text x="1635" y="272" font-size="20" text-anchor="middle" fill="#333">주 2회↑ 성공</text>
+                                            <text x="1635" y="298" font-size="20" text-anchor="middle" fill="#7B1FA2">1회/0회 아이템</text>
+                                            <text x="1635" y="324" font-size="20" text-anchor="middle" fill="#C62828">부족 시 끊김</text>
+
+                                            <!-- 화살표 5 -->
+                                            <line x1="1785" y1="291" x2="1845" y2="291" stroke="#999" stroke-width="6" marker-end="url(#arrowhead)"/>
+
+                                            <!-- 단계 5: 4주 마감 보상 -->
+                                            <rect x="1845" y="180" width="300" height="225" fill="#FFF3E0" stroke="#E65100" stroke-width="6" rx="12"/>
+                                            <text x="1995" y="234" font-size="33" font-weight="bold" text-anchor="middle" fill="#E65100">5단계: 4주 성공</text>
+                                            <text x="1995" y="282" font-size="27" text-anchor="middle" fill="#333">보상 지급</text>
+                                            <text x="1995" y="318" font-size="24" text-anchor="middle" fill="#666">기본 + 추가</text>
+                                            <text x="1995" y="348" font-size="24" text-anchor="middle" fill="#666">보상</text>
+
+                                            <!-- 화살표 6 (루프) -->
+                                            <line x1="1995" y1="405" x2="1995" y2="450" stroke="#E65100" stroke-width="6" marker-end="url(#arrowhead-orange)"/>
+                                            <text x="2030" y="430" font-size="24" font-weight="bold" fill="#E65100">다음 4주</text>
+                                            <text x="2030" y="455" font-size="24" font-weight="bold" fill="#E65100">자동 시작</text>
+
+                                            <!-- 곡선으로 홈으로 돌아가기 -->
+                                            <path d="M 1995 450 Q 1275 580 195 450" stroke="#E65100" stroke-width="6" fill="none" marker-end="url(#arrowhead-orange)"/>
+
+                                            <!-- 주의 박스 -->
+                                            <rect x="45" y="560" width="2100" height="75" fill="#FFF9C4" stroke="#F57F17" stroke-width="3" rx="9"/>
+                                            <text x="1095" y="610" font-size="24" font-weight="bold" text-anchor="middle" fill="#F57F17">💡 핵심: 주 2회 이상 성공 시 스트릭 +1 | 아이템으로 1회/0회 보정 가능 | 4주 성공 후 자동 무한 반복</text>
+
+                                            <!-- 화살표 마커 정의 -->
+                                            <defs>
+                                                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#999" />
+                                                </marker>
+                                                <marker id="arrowhead-orange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#E65100" />
+                                                </marker>
+                                                <marker id="arrowhead-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#7B1FA2" />
+                                                </marker>
+                                                <marker id="arrowhead-deep-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#9C27B0" />
+                                                </marker>
+                                                <marker id="arrowhead-red" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#C62828" />
+                                                </marker>
+                                                <marker id="arrowhead-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                                    <polygon points="0 0, 10 3, 0 6" fill="#2E7D32" />
+                                                </marker>
+                                            </defs>
+                                            </g>
+                                        </svg>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>화면 구성</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section-divider">
+                    <span style="background: #E65100; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;"></span>
+                </div>
+
+                <!-- 버핏 철인 챌린지 -->
+                <div class="card" style="background: #F3E5F5; margin: 0 0 20px 0; border-left: 4px solid #7B1FA2;">
+                    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                        <span class="badge challenge" style="background: #7B1FA2; color: white;">챌린지</span>
+                        <strong style="color: #7B1FA2;">버핏 철인 챌린지</strong>
+                        <span style="font-size: 12px; color: #7B1FA2; margin-left: auto;">CX2, CX5, CX6 (우선순위 중간)</span>
+                    </h3>
+                    <div class="table-container" style="margin: 16px 0;">
+                        <table>
+                            <tr>
+                                <th style="width: 120px;">미션</th>
+                                <td>
+                                    <strong>버핏 철인 러닝</strong> (수정): 한 달간 누적 운동 거리 42.195km<br>
+                                    <strong>버핏 철인 사이클</strong> (신규): 한 달간 누적 운동 거리 180km<br>
+                                    <strong>버핏 철인 로잉</strong> (신규): 한 달간 누적 운동 거리 38km
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>보상</th>
+                                <td>각 미션별 <strong>20,000 PLT</strong> (월간 제공)</td>
+                            </tr>
+                            <tr>
+                                <th>철인 뱃지</th>
+                                <td>분기 동안 <strong>러닝, 사이클, 로잉 3종목 모두 달성</strong> 시 철인 뱃지 및 추가 보상 제공</td>
+                            </tr>
+                            <tr>
+                                <th>기대효과</th>
+                                <td>높은 운동량 회원에게 도전적인 목표 제공. <strong>오래 운동</strong>과 <strong>다양하게 운동</strong>하는 경험 동시 강화</td>
+                            </tr>
+                            <tr>
+                                <th>고객 여정</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                            <tr>
+                                <th>화면 구성</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section-divider">
+                    <span style="background: #E65100; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;"></span>
+                </div>
+
+                <!-- 튜토리얼 미션 -->
+                <div class="card" style="background: #E8F5E9; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                        <span class="badge tutorial">튜토리얼</span>
+                        튜토리얼 미션 - 첫 리커버리 추가
+                        <span style="font-size: 12px; color: #E65100; margin-left: auto;">CX6 (우선순위 낮음)</span>
+                    </h3>
+                    <div class="table-container" style="margin: 16px 0;">
+                        <table>
+                            <tr>
+                                <th style="width: 120px;">변경 내용</th>
+                                <td>
+                                    <strong>As-Is:</strong> 체크인, 유산소 운동, B-Store 이용<br>
+                                    <strong>To-Be:</strong> 체크인, 유산소 운동, B-Store 이용, <strong>+ 첫 리커버리</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>보상</th>
+                                <td>첫 리커버리 이용 시 <strong>5,000 PLT</strong></td>
+                            </tr>
+                            <tr>
+                                <th>기대효과</th>
+                                <td>운동이 끝나고 <strong>쿨다운 및 회복하는 것까지 운동</strong>이라는 메시지 전달. 다양한 시설 이용 경험 제공</td>
+                            </tr>
+                            <tr>
+                                <th>고객 여정</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                            <tr>
+                                <th>화면 구성</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 일간 출석 미션 -->
+                <div class="card" style="background: #fafafa; margin: 0 0 20px 0;">
+                    <h3 style="margin-top: 0; display: flex; align-items: center; gap: 8px;">
+                        <span class="badge daily">일간</span>
+                        일간 출석 미션 - 버핏 리워드 박스
+                        <span style="font-size: 12px; color: #9C27B0; margin-left: auto;">재미 요소 (우선순위 낮음)</span>
+                    </h3>
+                    <div class="table-container" style="margin: 16px 0;">
+                        <table>
+                            <tr>
+                                <th style="width: 120px;">변경 내용</th>
+                                <td>
+                                    <strong>As-Is:</strong> 2,000 PLT 획득<br>
+                                    <strong>To-Be:</strong> 버핏 리워드 박스 획득
+                                    <ul style="margin: 8px 0 0 20px; color: #555;">
+                                        <li>고정: 1,000 PLT</li>
+                                        <li>확률: 퓨얼바 음료 조각 (등장할 수도, 안 할 수도 있음)</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>기대효과</th>
+                                <td>매일 출석 시 랜덤 보상 요소를 통해 <strong>재미와 기대감</strong>을 제공. 플레이트 획득량은 감소하지만, 음료 조각이라는 새로운 보상 타입으로 흥미 유발</td>
+                            </tr>
+                            <tr>
+                                <th>고객 여정</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                            <tr>
+                                <th>화면 구성</th>
+                                <td><span style="color:#999;">(정의 필요)</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="summary-box blue" style="margin-top: 24px;">
+                    <p><strong>📌 참고:</strong> 각 정책별 고객 여정 방안과 화면 구성을 정의한 후, 런칭 일정을 수립합니다.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 소비 탭 ==================== -->
+    <div id="spend" class="tab-content">
+
+        <!-- 목표 -->
+        <div class="card" style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); border: 2px solid #2196F3;">
+            <h2 style="border: none; padding: 0; margin: 0 0 8px 0; font-size: 18px; color: #1565C0;">목표</h2>
+            <p style="font-size: 16px; color: #0D47A1;">(목표 정의 필요)</p>
+        </div>
+
+        <div class="card">
+            <h2>🔵 소비 파트</h2>
+            <div class="placeholder" style="padding: 60px;">
+                <p>추후 설계 예정입니다</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openMainTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function openSubTab(tabName) {
+            document.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+
+    <!-- 고객 여정 확대 모달 -->
+    <div id="journeyModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeJourneyModal()">&times;</button>
+            <div style="padding: 20px; max-height: 90vh; overflow-y: auto;">
+                <div id="journeyModalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 고객 여정 모달 기능
+        const journeyContainer = document.getElementById('customerJourneyContainer');
+        const bufitStreakJourneyContainer = document.getElementById('bufitStreakJourneyContainer');
+        const journeyModal = document.getElementById('journeyModal');
+        const journeyModalContent = document.getElementById('journeyModalContent');
+
+        // 주간 기록 갱신 미션 CJM 모달
+        journeyContainer.addEventListener('click', function() {
+            // 현재 SVG 복제
+            const svg = journeyContainer.querySelector('svg');
+            const svgClone = svg.cloneNode(true);
+
+            // 모달에 더 큰 크기로 표시
+            svgClone.style.width = '100%';
+            svgClone.style.maxWidth = '1200px';
+            svgClone.style.height = 'auto';
+
+            journeyModalContent.innerHTML = '';
+            journeyModalContent.appendChild(svgClone);
+
+            journeyModal.classList.add('open');
+        });
+
+        // 버핏 스트릭 CJM 모달
+        if (bufitStreakJourneyContainer) {
+            bufitStreakJourneyContainer.addEventListener('click', function() {
+                // 현재 SVG 복제
+                const svg = bufitStreakJourneyContainer.querySelector('svg');
+                const svgClone = svg.cloneNode(true);
+
+                // 모달에 더 큰 크기로 표시
+                svgClone.style.width = '100%';
+                svgClone.style.maxWidth = '1200px';
+                svgClone.style.height = 'auto';
+
+                journeyModalContent.innerHTML = '';
+                journeyModalContent.appendChild(svgClone);
+
+                journeyModal.classList.add('open');
+            });
+        }
+
+        function closeJourneyModal() {
+            journeyModal.classList.remove('open');
+        }
+
+        // 모달 배경 클릭 시 닫기
+        journeyModal.addEventListener('click', function(event) {
+            if (event.target === journeyModal) {
+                closeJourneyModal();
+            }
+        });
+
+        // ESC 키 눌렀을 때 닫기
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && journeyModal.classList.contains('open')) {
+                closeJourneyModal();
+            }
+        });
+    </script>
+</body>
+</html>
